@@ -137,13 +137,6 @@ fun YouTubeSearchScreen(
                                 .padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = AppIcons.Search,
-                            contentDescription = null,
-                            tint = TextTertiary,
-                            modifier = Modifier.size(17.dp),
-                        )
-                        Spacer(Modifier.width(10.dp))
                         Box(modifier = Modifier.weight(1f)) {
                             if (state.query.isEmpty()) {
                                 Text(
