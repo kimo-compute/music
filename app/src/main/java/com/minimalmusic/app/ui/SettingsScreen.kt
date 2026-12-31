@@ -112,7 +112,7 @@ fun SettingsScreen(
             SectionDivider()
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Minimal Music",
+                text = "Music",
                 color = TextSecondary,
                 fontSize = 13.sp,
             )

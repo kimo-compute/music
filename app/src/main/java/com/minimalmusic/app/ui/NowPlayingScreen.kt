@@ -2,6 +2,7 @@ package com.minimalmusic.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,7 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,6 +68,9 @@ fun NowPlayingScreen(
 ) {
     var sliderValue by remember(track.id) { mutableFloatStateOf(state.positionMs.toFloat()) }
     var dragging by remember(track.id) { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val closeThreshold = with(density) { 72.dp.toPx() }
+    var dragOffset by remember(track.id) { mutableFloatStateOf(0f) }
     LaunchedEffect(state.positionMs, dragging) {
         if (!dragging) sliderValue = state.positionMs.toFloat()
     }
@@ -74,8 +81,24 @@ fun NowPlayingScreen(
         modifier =
             Modifier
                 .fillMaxSize()
+                .graphicsLayer { translationY = dragOffset }
                 .background(Background)
-                .systemBarsPadding()
+                .pointerInput(track.id) {
+                    detectVerticalDragGestures(
+                        onDragEnd = {
+                            val shouldClose = dragOffset >= closeThreshold
+                            dragOffset = 0f
+                            if (shouldClose) onClose()
+                        },
+                        onDragCancel = { dragOffset = 0f },
+                        onVerticalDrag = { change, dragAmount ->
+                            if (dragAmount > 0f || dragOffset > 0f) {
+                                change.consume()
+                                dragOffset = (dragOffset + dragAmount).coerceAtLeast(0f)
+                            }
+                        },
+                    )
+                }.systemBarsPadding()
                 .padding(horizontal = 24.dp),
     ) {
         Row(

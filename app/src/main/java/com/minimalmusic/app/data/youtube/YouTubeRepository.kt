@@ -67,10 +67,24 @@ class YouTubeRepository(
             parseSuggestions(response)
         }
 
-    suspend fun fetchQueue(videoId: String): YouTubeQueue? =
+    suspend fun fetchQueue(videoId: String): YouTubeQueue? {
+        val radioPlaylistId = "RDAMVM$videoId"
+        val radio = fetchQueue(videoId = videoId, playlistId = radioPlaylistId)
+        if (radio != null && (radio.items.size > 1 || radio.continuation != null)) return radio
+        val plain = fetchQueue(videoId = videoId, playlistId = null)
+        return when {
+            radio != null && plain != null -> if (radio.items.size >= plain.items.size) radio else plain
+            else -> radio ?: plain
+        }
+    }
+
+    private suspend fun fetchQueue(
+        videoId: String,
+        playlistId: String?,
+    ): YouTubeQueue? =
         try {
             withContext(Dispatchers.IO) {
-                val queue = innerTube.watchQueue(videoId = videoId)
+                val queue = innerTube.watchQueue(videoId = videoId, playlistId = playlistId)
                 YouTubeQueue(
                     items = queue.items.items.map { it.toTrack() },
                     continuation = queue.items.continuation,

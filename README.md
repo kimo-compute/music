@@ -1,4 +1,4 @@
-# Minimal Music
+# Music
 
 A small, private, native Android music player built with Kotlin, Jetpack Compose and AndroidX Media3.
 

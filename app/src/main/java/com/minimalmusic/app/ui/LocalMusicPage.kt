@@ -1,14 +1,17 @@
 package com.minimalmusic.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,6 +28,7 @@ import com.minimalmusic.app.data.AppSettings
 import com.minimalmusic.app.data.ArtworkRepository
 import com.minimalmusic.app.model.Track
 import com.minimalmusic.app.ui.theme.Error
+import com.minimalmusic.app.ui.theme.SurfaceElevated
 import com.minimalmusic.app.ui.theme.TextPrimary
 import com.minimalmusic.app.ui.theme.TextSecondary
 import com.minimalmusic.app.ui.theme.TextTertiary
@@ -143,6 +148,7 @@ fun LocalMusicPage(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Top,
+                    contentPadding = PaddingValues(bottom = 88.dp),
                 ) {
                     itemsIndexed(
                         items = tracks,
@@ -155,9 +161,41 @@ fun LocalMusicPage(
                             showDivider = index < tracks.lastIndex,
                         )
                     }
-                    item { Spacer(Modifier.height(16.dp)) }
                 }
             }
+        }
+
+        if (scanState.isScanning) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 20.dp, bottom = 20.dp)
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .background(SurfaceElevated),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = TextSecondary,
+                    strokeWidth = 2.dp,
+                )
+            }
+        } else {
+            CircularIconButton(
+                icon = AppIcons.Refresh,
+                contentDescription = "Scan folder",
+                onClick = if (settings.localFolderUri == null || scanState.permissionRevoked) onSelectFolder else onScan,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 20.dp, bottom = 20.dp),
+                size = 54.dp,
+                iconSize = 22.dp,
+                background = SurfaceElevated,
+                tint = TextPrimary,
+            )
         }
 
         if (scanState.errorMessage != null &&

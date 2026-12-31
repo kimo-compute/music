@@ -7,6 +7,8 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -24,6 +26,8 @@ class ArtworkRepository(
             ): Int = value.byteCount
         }
 
+    private val localArtworkSemaphore = Semaphore(2)
+
     fun peek(key: String?): Bitmap? = key?.let { cache.get(it) }
 
     suspend fun load(
@@ -40,7 +44,7 @@ class ArtworkRepository(
         val bitmap =
             withContext(Dispatchers.IO) {
                 when {
-                    !localUri.isNullOrBlank() -> loadLocal(localUri)
+                    !localUri.isNullOrBlank() -> localArtworkSemaphore.withPermit { loadLocal(localUri) }
                     else -> loadNetwork(url.orEmpty())
                 }
             } ?: return null

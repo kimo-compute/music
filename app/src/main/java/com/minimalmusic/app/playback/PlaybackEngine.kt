@@ -65,6 +65,7 @@ class PlaybackEngine(
     private var prefetchForKey: String? = null
     private var recoveryJob: Job? = null
     private var youtubePendingAutoAdvance = false
+    private var youtubeRadioAttemptedForKey: String? = null
     private var recoveryAttempts = 0
     private var lastTransitionKey: String? = null
 
@@ -209,6 +210,7 @@ class PlaybackEngine(
         youtubeAddedKeys.add(track.mediaKey)
         youtubeFailedKeys.clear()
         youtubePendingAutoAdvance = false
+        youtubeRadioAttemptedForKey = null
         trackByMediaKey[track.mediaKey] = track
         playbackPositionMs = 0L
         state.value = PlaybackUiState(currentTrack = track, isLoading = true, durationMs = track.durationMs)
@@ -373,6 +375,9 @@ class PlaybackEngine(
         if (mode == PlaybackMode.YOUTUBE) {
             youtubePendingAutoAdvance = true
             prefetchNextYouTube()
+            if (youtubePrefetchJob?.isActive != true) {
+                youtubePendingAutoAdvance = false
+            }
         }
     }
 
@@ -411,8 +416,24 @@ class PlaybackEngine(
                         nextIndex++
                     }
                     if (nextIndex >= youtubeQueue.size) {
-                        if (!fetchMoreYouTubeQueue()) return@launch
-                        continue
+                        if (fetchMoreYouTubeQueue()) continue
+                        val current = state.value.currentTrack
+                        if (current != null && youtubeRadioAttemptedForKey != currentKey) {
+                            youtubeRadioAttemptedForKey = currentKey
+                            val refreshed =
+                                try {
+                                    withContext(Dispatchers.IO) { container.youTubeRepository.fetchQueue(current.id) }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            if (refreshed != null) {
+                                applyYouTubeQueue(refreshed, current)
+                                continue
+                            }
+                        }
+                        return@launch
                     }
                     val nextTrack = youtubeQueue[nextIndex]
                     val stream =

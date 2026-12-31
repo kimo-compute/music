@@ -188,9 +188,6 @@ fun MinimalMusicApp(container: AppContainer) {
             } else {
                 AppTopBar(
                     currentPage = pagerState.currentPage,
-                    scanning = scanState.isScanning,
-                    canScan = settings.localFolderUri != null && !scanState.permissionRevoked,
-                    onScan = localViewModel::scan,
                     onSettings = { showSettings = true },
                 )
                 PageIndicator(currentPage = pagerState.currentPage)
@@ -238,6 +235,7 @@ fun MinimalMusicApp(container: AppContainer) {
                     artworkRepository = container.artworkRepository,
                     onOpen = { showNowPlaying = true },
                     onToggle = { PlaybackCommands.toggle(context) },
+                    onNext = { PlaybackCommands.next(context) },
                 )
             }
         }
@@ -282,9 +280,6 @@ fun MinimalMusicApp(container: AppContainer) {
 @Composable
 private fun AppTopBar(
     currentPage: Int,
-    scanning: Boolean,
-    canScan: Boolean,
-    onScan: () -> Unit,
     onSettings: () -> Unit,
 ) {
     Row(
@@ -302,32 +297,6 @@ private fun AppTopBar(
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             letterSpacing = (-0.1).sp,
         )
-        if (currentPage == 1) {
-            Spacer(Modifier.size(8.dp))
-            if (scanning) {
-                Box(
-                    modifier = Modifier.size(28.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.size(14.dp),
-                        color = TextSecondary,
-                        strokeWidth = 1.5.dp,
-                    )
-                }
-            } else {
-                CircularIconButton(
-                    icon = AppIcons.Refresh,
-                    contentDescription = "Scan folder",
-                    onClick = onScan,
-                    size = 28.dp,
-                    iconSize = 15.dp,
-                    background = Color.Transparent,
-                    tint = TextSecondary,
-                    enabled = canScan,
-                )
-            }
-        }
         Spacer(Modifier.weight(1f))
         CircularIconButton(
             icon = AppIcons.Settings,

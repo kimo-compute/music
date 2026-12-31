@@ -7,6 +7,7 @@ import com.minimalmusic.app.data.SettingsRepository
 import com.minimalmusic.app.data.local.LocalMusicRepository
 import com.minimalmusic.app.data.local.ScanOutcome
 import com.minimalmusic.app.model.Track
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -31,7 +33,7 @@ class LocalMusicViewModel(
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
     val tracks: StateFlow<List<Track>> =
-        repository.tracks.stateIn(
+        repository.tracks.flowOn(Dispatchers.Default).stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = emptyList(),
