@@ -72,6 +72,8 @@ class SearchViewModel(
     }
 
     fun onQueryChange(value: String) {
+        searchJob?.cancel()
+        searchJob = null
         _state.update {
             it.copy(
                 query = value,
