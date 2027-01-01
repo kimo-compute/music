@@ -103,7 +103,7 @@ fun SettingsScreen(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "YouTube downloads are not supported. Authorized downloads are saved to the selected destination.",
+                text = "Audio-only downloads are saved to the selected destination.",
                 color = TextTertiary,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,

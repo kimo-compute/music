@@ -20,7 +20,7 @@ Only the following is persisted:
 
 YouTube search results, suggestions, stream URLs, queue items and artwork exist only in memory. Artwork uses a bounded in-memory cache. Playback buffers are kept in memory.
 
-YouTube downloading is intentionally not implemented. Downloading would bypass YouTube's access controls and is not offered. The download destination setting is present for authorized downloads where a source permits them.
+Downloads save audio-only streams (no video) as M4A files, fetched in bounded byte ranges to avoid YouTube's throttling of long continuous requests. The download destination can be changed in settings.
 
 ## Architecture
 

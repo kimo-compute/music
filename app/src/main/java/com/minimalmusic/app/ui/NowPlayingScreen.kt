@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.minimalmusic.app.data.ArtworkRepository
+import com.minimalmusic.app.data.DownloadState
 import com.minimalmusic.app.model.Track
 import com.minimalmusic.app.model.TrackSource
 import com.minimalmusic.app.playback.PlaybackUiState
@@ -64,6 +65,7 @@ fun NowPlayingScreen(
     onSeek: (Long) -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    downloadState: DownloadState? = null,
     onDownload: ((Track) -> Unit)? = null,
 ) {
     var sliderValue by remember(track.id) { mutableFloatStateOf(state.positionMs.toFloat()) }
@@ -125,32 +127,49 @@ fun NowPlayingScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
+            val canDownload = track.source == TrackSource.YOUTUBE && onDownload != null
+            val downloadRunning = downloadState is DownloadState.Running
             CircularIconButton(
                 icon = AppIcons.Download,
                 contentDescription = "Download",
                 onClick = {
-                    if (track.downloadable && onDownload != null) {
+                    if (canDownload) {
                         downloadNotice = null
-                        onDownload(track)
+                        onDownload?.invoke(track)
                     } else {
                         downloadNotice =
-                            if (track.source == TrackSource.YOUTUBE) {
-                                "YouTube downloads are not available."
+                            if (track.source == TrackSource.LOCAL) {
+                                "This song is already in your local library."
                             } else {
                                 "Downloads are not available for this track."
                             }
                     }
                 },
+                enabled = !downloadRunning,
                 size = 40.dp,
                 iconSize = 20.dp,
                 background = Color.Transparent,
-                tint = if (track.downloadable) TextPrimary else TextSecondary,
+                tint =
+                    when {
+                        downloadState is DownloadState.Completed -> TextSecondary
+                        canDownload -> TextPrimary
+                        else -> TextSecondary
+                    },
             )
         }
-        if (downloadNotice != null) {
+        val notice =
+            when (downloadState) {
+                is DownloadState.Running ->
+                    downloadState.fraction?.let { "Downloading… ${(it * 100).toInt()}%" } ?: "Downloading…"
+
+                DownloadState.Completed -> "Saved to downloads"
+                is DownloadState.Failed -> downloadState.message
+                null -> downloadNotice
+            }
+        if (notice != null) {
             Text(
-                text = downloadNotice.orEmpty(),
-                color = TextTertiary,
+                text = notice,
+                color = if (downloadState is DownloadState.Failed) Error else TextTertiary,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,
                 modifier =

@@ -56,5 +56,7 @@ class AppContainer(
 
     val artworkRepository = ArtworkRepository(appContext)
 
-    val downloadManager = DownloadManager(appContext, settingsRepository)
+    val downloadManager by lazy {
+        DownloadManager(appContext, settingsRepository, youTubeRepository)
+    }
 }

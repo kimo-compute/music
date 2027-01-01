@@ -101,6 +101,7 @@ fun MinimalMusicApp(container: AppContainer) {
     val searchState by searchViewModel.state.collectAsStateWithLifecycle()
     val localTracks by localViewModel.tracks.collectAsStateWithLifecycle()
     val scanState by localViewModel.scanState.collectAsStateWithLifecycle()
+    val downloadStates by container.downloadManager.states.collectAsStateWithLifecycle()
 
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -255,6 +256,8 @@ fun MinimalMusicApp(container: AppContainer) {
                     onSeek = { position -> PlaybackCommands.seek(context, position) },
                     onNext = { PlaybackCommands.next(context) },
                     onPrevious = { PlaybackCommands.previous(context) },
+                    downloadState = downloadStates[track.mediaKey],
+                    onDownload = { selected -> container.downloadManager.download(selected) },
                 )
             }
         }

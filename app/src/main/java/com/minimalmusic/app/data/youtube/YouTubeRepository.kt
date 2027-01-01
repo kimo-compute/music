@@ -129,6 +129,54 @@ class YouTubeRepository(
         )
     }
 
+    /**
+     * Resolve an audio-only, direct progressive stream suitable for saving to disk.
+     *
+     * SABR/HLS are disabled because downloads need a plain byte-range URL, and
+     * MP4/AAC is requested first so the saved file is accepted by Android's
+     * MediaStore. If no MP4 audio format is available, fall back to the best
+     * audio-only format.
+     */
+    suspend fun resolveDownloadStream(videoId: String): ExtractedStream {
+        val directHints =
+            ContentHints(wantVideo = false)
+                .withStreamCapabilities(
+                    allowHls = false,
+                    allowSabr = false,
+                    allowBoundedRange = true,
+                    allowProgressive = false,
+                    allowWebmVideo = false,
+                )
+        suspend fun extract(quality: AudioQuality): ExtractedStream? =
+            withContext(Dispatchers.IO) {
+                extractor.extract(
+                    videoId = videoId,
+                    hints = directHints,
+                    audioQuality = quality,
+                )
+            }
+        val stream =
+            try {
+                extract(AudioQuality.MP4)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            } ?: extract(AudioQuality.AUTO)
+        val resolved =
+            stream ?: throw StreamResolveException(
+                StreamResolveException.Reason.NO_PLAYABLE_STREAM,
+                "No downloadable audio stream was found.",
+            )
+        if (!resolved.audioUrl.startsWith("http", ignoreCase = true)) {
+            throw StreamResolveException(
+                StreamResolveException.Reason.NO_PLAYABLE_STREAM,
+                "No downloadable audio stream was found.",
+            )
+        }
+        return resolved
+    }
+
     fun close() {
         innerTube.close()
         httpClient.close()
@@ -163,7 +211,7 @@ private fun SongItem.toTrack(): Track =
         album = album?.name,
         durationMs = (durationSeconds ?: 0).toLong().coerceAtLeast(0L) * 1000L,
         artworkUrl = thumbnail?.let(::largerThumbnail),
-        downloadable = false,
+        downloadable = true,
     )
 
 private fun largerThumbnail(url: String): String =

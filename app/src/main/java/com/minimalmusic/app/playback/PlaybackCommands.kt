@@ -111,7 +111,7 @@ object PlaybackCommands {
             durationMs = intent.getLongExtra(EXTRA_DURATION_MS, 0L),
             artworkUrl = intent.getStringExtra(EXTRA_ARTWORK_URL),
             contentUri = intent.getStringExtra(EXTRA_CONTENT_URI),
-            downloadable = false,
+            downloadable = source == TrackSource.YOUTUBE,
         )
     }
 }
