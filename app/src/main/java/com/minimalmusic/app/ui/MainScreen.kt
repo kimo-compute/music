@@ -194,6 +194,9 @@ fun MinimalMusicApp(container: AppContainer) {
                 PageIndicator(currentPage = pagerState.currentPage)
                 HorizontalPager(
                     state = pagerState,
+                    // Keep the neighbouring page composed so the local list (and its
+                    // artwork/scroll state) is not torn down and rebuilt on every swipe.
+                    beyondViewportPageCount = 1,
                     modifier = Modifier.weight(1f),
                 ) { page ->
                     when (page) {
