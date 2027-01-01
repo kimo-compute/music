@@ -346,15 +346,23 @@ private fun YouTubeHomePage(
     onOpenSearch: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        Icon(
-            imageVector = AppIcons.MusicNote,
-            contentDescription = null,
-            tint = Color(0xFF1F1F21),
-            modifier =
-                Modifier
-                    .align(Alignment.Center)
-                    .size(28.dp),
-        )
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(
+                imageVector = AppIcons.MusicNote,
+                contentDescription = null,
+                tint = Color(0xFF1F1F21),
+                modifier = Modifier.size(28.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "Search Music",
+                color = TextSecondary,
+                fontSize = 15.sp,
+            )
+        }
         CircularIconButton(
             icon = AppIcons.Search,
             contentDescription = "Search YouTube Music",
