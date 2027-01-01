@@ -262,7 +262,10 @@ fun YouTubeSearchScreen(
             }
 
             else -> {
-                Spacer(modifier = Modifier.fillMaxSize())
+                EmptyMessage(
+                    text = "Search Music",
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
     }

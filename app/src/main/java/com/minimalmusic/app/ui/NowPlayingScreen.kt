@@ -71,6 +71,7 @@ fun NowPlayingScreen(
     val density = LocalDensity.current
     val closeThreshold = with(density) { 72.dp.toPx() }
     var dragOffset by remember(track.id) { mutableFloatStateOf(0f) }
+    var downloadNotice by remember(track.id) { mutableStateOf<String?>(null) }
     LaunchedEffect(state.positionMs, dragging) {
         if (!dragging) sliderValue = state.positionMs.toFloat()
     }
@@ -124,17 +125,39 @@ fun NowPlayingScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
-            if (track.downloadable && onDownload != null) {
-                CircularIconButton(
-                    icon = AppIcons.Download,
-                    contentDescription = "Download",
-                    onClick = { onDownload(track) },
-                    size = 36.dp,
-                    iconSize = 18.dp,
-                    background = Color.Transparent,
-                    tint = TextSecondary,
-                )
-            }
+            CircularIconButton(
+                icon = AppIcons.Download,
+                contentDescription = "Download",
+                onClick = {
+                    if (track.downloadable && onDownload != null) {
+                        downloadNotice = null
+                        onDownload(track)
+                    } else {
+                        downloadNotice =
+                            if (track.source == TrackSource.YOUTUBE) {
+                                "YouTube downloads are not available."
+                            } else {
+                                "Downloads are not available for this track."
+                            }
+                    }
+                },
+                size = 40.dp,
+                iconSize = 20.dp,
+                background = Color.Transparent,
+                tint = if (track.downloadable) TextPrimary else TextSecondary,
+            )
+        }
+        if (downloadNotice != null) {
+            Text(
+                text = downloadNotice.orEmpty(),
+                color = TextTertiary,
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+            )
         }
         BoxWithConstraints(
             modifier =
